@@ -1,15 +1,16 @@
 {% extends "maestra.html" %}
 {% block titulo %} Juegos {% endblock %}
 {% block contenido %}
-
+<!--Por: Heriberto Buenrostro Hernandez-->
 <section class="section">
     <div class="columns">
         <div class="column">
             <h3 class="is-size-3">Juegos</h3>
-            <a href="{{url_for('formulario_agregar_juego')}}" class="button is-success">Agregar</a>
+            <a href="/guardar_juego" class="button is-success">Agregar</a>
             <table class="table">
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Nombre</th>
                         <th>Descripción</th>
                         <th>Precio</th>
@@ -20,18 +21,15 @@
                 <tbody>
                     {% for juego in juegos %}
                     <tr>
-                        <td>{{juego[1]}}</td>
-                        <td>{{juego[2]}}</td>
-                        <td>{{juego[3]}}</td>
+                    <td>{{ juego.id }}</td>
+                    <td>{{ juego.nombre }}</td>
+                    <td>{{ juego.descripcion }}</td>
+                    <td>${{ juego.precio }}</td>
                         <td>
-                            {# Pasar el id (lo que hay en juego[0] #}
-                            <a href="{{url_for('editar_juego', id=juego[0])}}" class="button is-info">Editar</a>
+                            <a href="/editar/{{ juego.id }}" class="button is-info">Editar</a>
                         </td>
                         <td>
-                            <form action="{{url_for('eliminar_juego')}}" method="POST">
-                                <input type="hidden" name="id" value="{{juego[0]}}">
-                                <button class="button is-danger">Eliminar</button>
-                            </form>
+                            <a href="/eliminar/{{ juego.id }}" class="button is-danger">Eliminar</a>
                         </td>
                     </tr>
                     {% endfor %}

@@ -1,52 +1,46 @@
-from bd import obtener_conexion
+from flask import render_template, request, redirect, url_for
+from models import db, Juego
+from flask_login import login_required
 
-
-def insertar_juego(nombre, descripcion, precio):
-    conexion = obtener_conexion()
-    with conexion.cursor() as cursor:
-        cursor.execute("INSERT INTO juegos(nombre, descripcion, precio) VALUES (%s, %s, %s)",
-                       (nombre, descripcion, precio))
-    conexion.commit()
-    conexion.close()
-
-
-def obtener_juegos():
-    conexion = obtener_conexion()
-    juegos = []
-    with conexion.cursor() as cursor:
-        cursor.execute("SELECT id, nombre, descripcion, precio FROM juegos")
-        juegos = cursor.fetchall()
-    conexion.close()
-    return juegos
-
-
-def eliminar_juego(id):
-    conexion = obtener_conexion()
-    with conexion.cursor() as cursor:
-        cursor.execute("DELETE FROM juegos WHERE id = %s", (id,))
-    conexion.commit()
-    conexion.close()
-
-
-def obtener_juego_por_id(id):
-    conexion = obtener_conexion()
-    juego = None
-    with conexion.cursor() as cursor:
-        cursor.execute(
-            "SELECT id, nombre, descripcion, precio FROM juegos WHERE id = %s", (id,))
-        juego = cursor.fetchone()
-    conexion.close()
-    return juego
-
-
-def actualizar_juego(nombre, descripcion, precio, id):
-    conexion = obtener_conexion()
-    with conexion.cursor() as cursor:
-        cursor.execute("UPDATE juegos SET nombre = %s, descripcion = %s, precio = %s WHERE id = %s",
-                       (nombre, descripcion, precio, id))
-    conexion.commit()
-    conexion.close()
-
-
+def init_routes(app):
+    @app.route('/')
+    @login_required
+    def juegos():
+        juegos = Juego.query.all()
+        return render_template('juegos.html', juegos=juegos)
     
+    @app.route('/guardar_juego', methods=['GET', 'POST'])
+    @login_required
+    def guardar_juego():
+        if request.method == 'POST':
+            nombre = request.form['nombre']
+            descripcion = request.form['descripcion']
+            precio = float(request.form['precio'])
+            
+            nuevo_juego = Juego(nombre=nombre, descripcion=descripcion, precio=precio)
+            db.session.add(nuevo_juego)
+            db.session.commit()
+            
+            return redirect('/')
+        return render_template('agregar_juego.html')
+    
+    @app.route('/eliminar/<int:id>')
+    @login_required
+    def eliminar_juego(id):
+        juego = Juego.query.get_or_404(id)
+        db.session.delete(juego)
+        db.session.commit()
+        return redirect('/')
+    
+    @app.route('/editar/<int:id>', methods=['GET', 'POST'])
+    @login_required
+    def editar(id):
+        juego = Juego.query.get_or_404(id)
+        if request.method == 'POST':
+            juego.nombre = request.form['nombre']
+            juego.descripcion = request.form['descripcion']
+            juego.precio = float(request.form['precio'])
+            db.session.commit()
+            return redirect('/')
+        return render_template('editar_juego.html', juego=juego)
 

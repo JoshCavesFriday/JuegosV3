@@ -1,44 +1,38 @@
-from flask import Flask, render_template, request, redirect
-import controlador_juego
+from flask import Flask, redirect, url_for
+from models import db
+from controlador_juego import init_routes
+from auth import auth
+from flask_login import LoginManager, current_user
 
 app = Flask(__name__)
 
-@app.route("/")
-@app.route("/juegos")
-def juegos():
-    juegos = controlador_juego.obtener_juegos()
-    return render_template("juegos.html", juegos=juegos)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://joshua:windy17@localhost/prograweb'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SECRET_KEY'] = '123456789'
 
-@app.route("/agregar_juego")
-def formulario_agregar_juego():
-    return render_template("agregar_juego.html")
+db.init_app(app)
 
-@app.route("/guardar_juego", methods=["POST"])
-def guardar_juego():
-    nombre = request.form["nombre"]
-    descripcion = request.form["descripcion"]
-    precio = request.form["precio"]
-    controlador_juego.insertar_juego(nombre, descripcion, precio)
-    return redirect("/juegos")
+login_manager = LoginManager()
+login_manager.login_view = 'auth.login'
+login_manager.init_app(app)
 
-@app.route("/eliminar_juego", methods=["POST"])
-def eliminar_juego():
-    controlador_juego.eliminar_juego(request.form["id"])
-    return redirect("/juegos")
+from models import User
 
-@app.route("/formulario_editar_juego/<int:id>")
-def editar_juego(id):
-    juego = controlador_juego.obtener_juego_por_id(id)
-    return render_template("editar_juego.html", juego=juego)
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
-@app.route("/actualizar_juego", methods=["POST"])
-def actualizar_juego():
-    id = request.form["id"]
-    nombre = request.form["nombre"]
-    descripcion = request.form["descripcion"]
-    precio = request.form["precio"]
-    controlador_juego.actualizar_juego(nombre, descripcion, precio, id)
-    return redirect("/juegos")
+init_routes(app)
+
+app.register_blueprint(auth, url_prefix='/auth')
+
+@app.route('/')
+def index():
+    if current_user.is_authenticated:
+        return redirect(url_for('listar_juegos')) 
+    return redirect(url_for('auth.login'))
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
     app.run(port=8000, debug=True)

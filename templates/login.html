@@ -1,0 +1,36 @@
+{% extends 'maestra.html' %}
+
+{% block titulo %}Ingresar{% endblock %}
+
+{% block contenido %}
+<section class="section">
+    <div class="container">
+        <h1 class="title">Ingresar</h1>
+        <div class="box" style="max-width: 400px; margin: auto;">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="field">
+                    {{ form.username.label(class="label") }}
+                    <div class="control">
+                        {{ form.username(class="input", placeholder="Usuario") }}
+                    </div>
+                </div>
+                <div class="field">
+                    {{ form.password.label(class="label") }}
+                    <div class="control">
+                        {{ form.password(class="input", placeholder="Contraseña") }}
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="control">
+                        {{ form.submit(class="button is-warning is-fullwidth") }}
+                    </div>
+                </div>
+            </form>
+            <p class="has-text-centered">
+                ¿No tienes cuenta? <a href="{{ url_for('auth.register') }}">Regístrate</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
